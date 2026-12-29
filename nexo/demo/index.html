@@ -1,0 +1,112 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>NEXO AGENDA — Demonstração</title>
+<meta name="claude:search" content="Demonstração navegável do NEXO AGENDA, app de agendamentos para barbearias. Permite percorrer agenda, cadastros, reservas, relatórios e planos com dados fictícios. Visual preto e laranja para celular.">
+<meta name="theme-color" content="#101010"><link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#101010;--card:#1a1a1a;--line:#2c2c2c;--o:#FF791F;--t:#fff;--m:#a3a3a3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:inherit;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--t);font:15px/1.45 'Space Grotesk',system-ui,sans-serif}
+#app{max-width:480px;margin:auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom,0px))}
+.in{animation:in .35s ease}@keyframes in{from{opacity:0;transform:translateY(12px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+h1{font-size:24px;margin:6px 0 14px}h2{font-size:16px;margin:20px 0 8px}small,.m{color:var(--m)}
+.tag{display:inline-block;border:1px solid var(--o);color:var(--o);border-radius:99px;padding:2px 10px;font-size:11px;letter-spacing:.08em}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.big{font-size:28px;font-weight:700}
+button,input,select{font:inherit;color:var(--t);border-radius:12px;border:1px solid var(--line);background:var(--card);padding:12px;min-height:46px}
+input,select{width:100%;margin:4px 0 10px}button{cursor:pointer;transition:transform .15s}button:active{transform:scale(.96)}
+.p{background:var(--o);border-color:var(--o);color:#101010;font-weight:700;width:100%;margin-top:6px}
+.on{border-color:var(--o);color:var(--o)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.chips button{white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#151515;border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:96px;border:0;background:none;color:var(--m);padding:4px;font-size:12px}nav button.on{color:var(--o)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:120px}.bars div{flex:1;text-align:center;font-size:11px;color:var(--m)}.bars i{display:block;background:var(--o);border-radius:6px 6px 0 0;animation:g .7s ease}@keyframes g{from{height:0}}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{padding:0;min-height:42px}
+.dot{color:var(--o)}.sk{height:70px;border-radius:18px;background:var(--card);margin-bottom:10px;animation:pu .8s infinite alternate}@keyframes pu{to{opacity:.4}}
+#toast{position:fixed;z-index:20;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:448px;margin:auto;pointer-events:none}
+.glass{display:flex;gap:12px;align-items:center;padding:12px 14px;margin-bottom:8px;border-radius:24px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);box-shadow:0 10px 30px #0008,inset 0 1px 1px #fff6;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+.glass small{color:#ddd}.ic{flex:none;width:38px;height:38px;border-radius:11px;background:var(--o);color:#101010;display:grid;place-items:center;font-size:20px}
+.novo{animation:mola .6s cubic-bezier(.2,1.5,.4,1)}@keyframes mola{from{opacity:0;transform:translateY(-90px) scale(.85)}}
+.logo{font-size:40px;font-weight:700;letter-spacing:-.03em}.logo b{color:var(--o)}
+.center{text-align:center;padding-top:18vh}
+.hero{background:linear-gradient(145deg,#2a1a0e,#1a1a1a 60%);border-color:#5a3217}.hero .big{font-size:40px}
+.heat{display:grid;grid-template-columns:32px repeat(6,1fr);gap:5px;margin-top:10px;font-size:11px;text-align:center}.heat i{height:26px;border-radius:7px;background:var(--o)}
+.word{display:inline-block;white-space:nowrap}.word+.word{color:var(--o)}.ch{display:inline-block;animation:ch .9s cubic-bezier(.2,.8,.2,1) both}@keyframes ch{from{opacity:0;transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1.6);filter:blur(8px)}}.late{animation:in .6s 1.3s both}
+</style></head><body><main id="app"></main><nav id="nav" aria-label="Principal"></nav><div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const D={
+ clientes:[['Cliente Exemplo A','(00) 90000-0001'],['Cliente Exemplo B','(00) 90000-0002'],['Cliente Exemplo C','(00) 90000-0003']],
+ profissionais:[['Profissional Um','Corte e barba'],['Profissional Dois','Corte e coloração']],
+ servicos:[['Corte','30 min · R$ 40'],['Barba','20 min · R$ 30'],['Corte + barba','50 min · R$ 65']],
+ ag:[['09:00','Cliente Exemplo A','Corte','Profissional Um','Confirmado'],['10:30','Cliente Exemplo B','Barba','Profissional Dois','Confirmado'],['14:00','Cliente Exemplo C','Corte + barba','Profissional Um','Confirmado']]
+};
+const hoje=new Date(),dia=hoje.getDate();
+let per='Hoje',modo='Dia',sel=dia,busca='',res={s:'Corte',p:'Profissional Um',h:''};
+const tag='<span class="tag">DEMONSTRAÇÃO</span>';
+const card=(a,b,c='')=>`<div class="card row"><div><strong>${esc(a)}</strong><br><small>${esc(b)}</small></div>${c}</div>`;
+const vazio=t=>`<div class="card m" style="text-align:center">${t}</div>`;
+const go=(h,t,c='')=>`<button class="${c}" onclick="nav('${h}')">${t}</button>`;
+const campo=(l,v='',t='text',id='')=>`<label>${l}<input type="${t}" value="${v}" ${id?`id="${id}"`:''} autocomplete="off"></label>`;
+const opts=a=>a.map(x=>`<option>${esc(x[0])}</option>`).join('');
+const lista=d=>d===dia&&D.ag.length?D.ag.map(a=>card(a[0]+' · '+a[1],a[2]+' · '+a[3],`<small class="dot">${a[4]}</small>`)).join(''):vazio('Nenhum agendamento neste dia.');
+const chips=(a,v,f)=>`<div class="chips">${a.map(x=>`<button class="${x===v?'on':''}" onclick="${f}('${x}')">${x}</button>`).join('')}</div>`;
+const cadastro=(titulo,k,l1,l2)=>`<h1>${titulo}</h1>${k==='clientes'?`<input id="q" placeholder="Buscar por nome" value="${esc(busca)}" oninput="buscar(this.value)" aria-label="Buscar">`:''}<div id="lst">${itens(k)}</div><h2>Novo cadastro</h2>${campo(l1,'','text','n1')}${campo(l2,'','text','n2')}<button class="p" onclick="add('${k}')">Salvar exemplo</button>`;
+const itens=k=>D[k].filter(x=>k!=='clientes'||x[0].toLowerCase().includes(busca.toLowerCase())).map(x=>card(x[0],x[1])).join('')||vazio('Nada encontrado.');
+const monta=()=>['NEXO','AGENDA'].map((w,j)=>`<span class="word" aria-hidden="true">${[...w].map((c,i)=>`<span class="ch" style="--x:${((i*53+j*31)%90)-45}px;--y:${((i*37+j*71)%140)-70}px;--r:${((i*67+j*13)%120)-60}deg;animation-delay:${(i+j*4)*70}ms">${c}</span>`).join('')}</span>`).join(' ');
+let antes='30 min',lidos=0,lig=true;
+const V={
+ avisos:()=>{lidos=D.ag.length;return `<h1>Notificações</h1><p class="m">Simulação dentro do app. O celular não recebe aviso com o app fechado.</p><br><label class="card row">Lembretes de horário<input type="checkbox" style="width:22px;margin:0" ${lig?'checked':''} onchange="lig=this.checked;draw()"></label>${lig?`<h2>Avisar antes</h2>${chips(['15 min','30 min','1 hora'],antes,'setAntes')}${D.ag.map(a=>card('Horário às '+a[0],a[1]+' · '+a[2]+' · aviso '+antes+' antes')).join('')}<button class="p" onclick="ok('🔔 Em '+antes+': '+D.ag[0][1]+' às '+D.ag[0][0])">Testar lembrete</button>`:vazio('Lembretes desligados.')}`},
+ abertura:()=>`<div class="center"><div class="logo" role="img" aria-label="NEXO AGENDA">${monta()}</div><p class="m late">Sua agenda trabalhando para você.</p><p style="margin:24px 0">${tag}</p>${go('login','Começar','p')}<p style="margin-top:30px"><small>NEXO FUTURO</small></p></div>`,
+ login:()=>`<div class="logo">NEXO <b>AGENDA</b></div><h1>Entrar</h1><p class="m">Não há autenticação real. Não digite dados verdadeiros.</p><br>${campo('E-mail','demo@exemplo.com','email')}${campo('Senha','demo','password')}${go('inicio','Entrar na demonstração','p')}<p style="margin-top:14px">${go('cadastro','Cadastrar barbearia')}</p>`,
+ cadastro:()=>`<h1>Cadastrar barbearia</h1>${campo('Nome da barbearia','Barbearia Exemplo')}${campo('Responsável','Pessoa Exemplo')}${campo('Telefone','(00) 90000-0000','tel')}<button class="p" onclick="ok('Barbearia criada na demonstração');nav('inicio')">Criar conta de exemplo</button>`,
+ inicio:()=>{const [v,m,q]={Hoje:[135,400,D.ag.length],Semana:[2480,3000,64],'Mês':[9870,12000,251]}[per],pc=Math.round(v/m*100);
+  return `<small>Barbearia Exemplo</small><h1>Visão geral</h1>${go('avisos','🔔 Notificações'+(lig&&D.ag.length>lidos?' ('+(D.ag.length-lidos)+' novas)':''),'p')}<br><br>${chips(['Hoje','Semana','Mês'],per,'setPer')}
+  <div class="card hero"><small>Faturamento previsto</small><div class="big">R$ ${v.toLocaleString('pt-BR')}</div><small>${q} agendamentos</small>
+  <svg viewBox="0 0 300 70" width="100%" aria-hidden="true"><path d="M0 60 40 48 80 52 120 30 160 40 200 22 240 28 300 6" fill="none" stroke="#FF791F" stroke-width="3"/></svg></div>
+  <div class="card" style="text-align:center"><small>Meta: R$ ${m.toLocaleString('pt-BR')}</small><svg viewBox="0 0 200 110" width="70%" style="display:block;margin:auto" role="img" aria-label="${pc}% da meta">
+  <path d="M15 100A85 85 0 0 1 185 100" fill="none" stroke="#2c2c2c" stroke-width="16" stroke-linecap="round"/><path d="M15 100A85 85 0 0 1 185 100" fill="none" stroke="#FF791F" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="${pc} 100"/>
+  <text x="100" y="96" text-anchor="middle" fill="#fff" font-size="30" font-weight="700">${pc}%</text></svg></div>
+  <div class="card"><strong>Movimento por horário</strong><div class="heat">${['Seg','Ter','Qua','Qui','Sex','Sáb'].map((d,i)=>`<small>${d}</small>`+[0,1,2,3,4,5].map(h=>`<i style="opacity:${(.12+((i*3+h*5+i*h)%9)/10).toFixed(2)}"></i>`).join('')).join('')}<span></span>${['9h','11h','13h','15h','17h','19h'].map(h=>`<small>${h}</small>`).join('')}</div></div>
+  <h2>Próximos horários</h2>${lista(dia)}${go('publica','Ver página de agendamento','p')}`},
+ agenda:()=>{let h='<h1>Agenda</h1>'+chips(['Dia','Semana','Mês'],modo,'setModo');
+  const n=new Date(hoje.getFullYear(),hoje.getMonth()+1,0).getDate(),ini=new Date(hoje.getFullYear(),hoje.getMonth(),1).getDay();
+  const bt=d=>`<button class="${d===sel?'on':''}" onclick="setDia(${d})">${d}${d===dia?'<br><span class="dot">•</span>':''}</button>`;
+  if(modo!=='Dia'){const s=Math.max(1,sel-new Date(hoje.getFullYear(),hoje.getMonth(),sel).getDay());
+   const ds=modo==='Mês'?Array.from({length:n},(_,i)=>i+1):Array.from({length:7},(_,i)=>s+i).filter(d=>d<=n);
+   h+=`<div class="cal">${'DSTQQSS'.split('').map(x=>`<small style="text-align:center">${x}</small>`).join('')}${'<span></span>'.repeat(modo==='Mês'?ini:new Date(hoje.getFullYear(),hoje.getMonth(),s).getDay())}${ds.map(bt).join('')}</div>`}
+  return h+`<h2>Dia ${sel}</h2>${lista(sel)}${go('publica','Novo agendamento','p')}`},
+ clientes:()=>cadastro('Clientes','clientes','Nome fictício','Telefone fictício'),
+ profissionais:()=>cadastro('Profissionais','profissionais','Nome fictício','Especialidade'),
+ servicos:()=>cadastro('Serviços','servicos','Serviço','Duração e preço'),
+ horarios:()=>`<h1>Horários</h1>${['Segunda','Terça','Quarta','Quinta','Sexta','Sábado','Domingo'].map((d,i)=>`<label class="card row">${d}<span class="m">${i<6?'09:00 – 19:00':'Fechado'}</span><input type="checkbox" style="width:22px;margin:0" ${i<6?'checked':''}></label>`).join('')}<button class="p" onclick="ok('Horários salvos na demonstração')">Salvar</button>`,
+ publica:()=>`<small>Visão do cliente</small><h1>Barbearia Exemplo</h1><label>Serviço<select onchange="res.s=this.value">${opts(D.servicos)}</select></label><label>Profissional<select onchange="res.p=this.value">${opts(D.profissionais)}</select></label><h2>Horários de hoje</h2>${chips(['11:00','15:30','16:00','17:30'].filter(h=>!D.ag.some(a=>a[0]===h)),res.h,'setHora')}${campo('Seu nome','Visitante Exemplo','text','nome')}<button class="p" onclick="reservar()">Confirmar reserva de exemplo</button>`,
+ historico:()=>`<h1>Histórico</h1>${D.ag.map(a=>card(a[1],'Hoje '+a[0]+' · '+a[2],`<small class="dot">${a[4]}</small>`)).join('')}${card('Cliente Exemplo B','Semana passada · Corte','<small>Concluído</small>')}${card('Cliente Exemplo C','Semana passada · Barba','<small>Cancelado</small>')}`,
+ relatorios:()=>`<h1>Relatórios</h1><p class="m">Números inventados para visualização.</p><br><div class="card"><strong>Atendimentos na semana</strong><div class="bars">${[['Seg',6],['Ter',9],['Qua',8],['Qui',11],['Sex',14],['Sáb',16]].map(x=>`<div>${x[1]}<i style="height:${x[1]*5}px"></i>${x[0]}</div>`).join('')}</div></div><div class="grid"><div class="card"><small>Cancelamentos</small><div class="big">4</div></div><div class="card"><small>Faltas</small><div class="big">2</div></div></div>`,
+ config:()=>`<h1>Empresa</h1>${campo('Nome','Barbearia Exemplo')}${campo('Telefone','(00) 90000-0000','tel')}${campo('Endereço','Rua Exemplo, 0')}<button class="p" onclick="ok('Configurações salvas na demonstração')">Salvar</button>`,
+ planos:()=>`<h1>Planos</h1><p class="m">Valores ilustrativos. Nenhum pagamento é processado.</p><br>${[['Essencial','R$ 49/mês','1 profissional'],['Profissional','R$ 89/mês','Até 5 profissionais'],['Premium','R$ 149/mês','Equipe ilimitada']].map(p=>`<div class="card"><strong>${p[0]}</strong><div class="big">${p[1]}</div><small>${p[2]}</small><button class="p" onclick="ok('Plano ${p[0]} escolhido (simulação)')">Escolher</button></div>`).join('')}`,
+ mais:()=>`<h1>Mais</h1><div class="grid">${[['profissionais','Profissionais'],['servicos','Serviços'],['horarios','Horários'],['publica','Página pública'],['historico','Histórico'],['relatorios','Relatórios'],['config','Empresa'],['planos','Planos'],['avisos','Notificações'],['sobre','O que é real?'],['abertura','Sair']].map(x=>go(x[0],x[1])).join('')}</div>`,
+ sobre:()=>`<h1>O que é real?</h1>${card('Demonstração','Todas as telas, botões, dados e gráficos deste app. Nada é salvo.')}${card('Integrado ao backend','Nada. A fundação do banco existe em separado e ainda não foi testada.')}`
+};
+function view(){const k=(location.hash||'#abertura').slice(1);return V[k]?k:'abertura'}
+function draw(){const k=view(),a=$('#app');a.innerHTML=(['abertura','login'].includes(k)?'':`<div class="row">${tag}<small>dados fictícios</small></div>`)+V[k]();a.className='';void a.offsetWidth;a.className='in';
+ $('#nav').style.display=['abertura','login','cadastro'].includes(k)?'none':'flex';
+ $('#nav').innerHTML=[['inicio','⌂','Início'],['agenda','▦','Agenda'],['publica','＋','Reservar'],['clientes','◉','Clientes'],['mais','≡','Mais']].map(x=>go(x[0],x[1]+'<br>'+x[2],x[0]===k?'on':'')).join('')}
+function load(){$('#app').innerHTML='<div class="sk"></div>'.repeat(4);clearTimeout(load.t);load.t=setTimeout(draw,220);scrollTo(0,0)}
+function nav(h){if(view()===h)draw();else location.hash=h}
+let pilha=[];
+function pintar(){$('#toast').innerHTML=pilha.map((m,i)=>`<div class="glass ${i===pilha.length-1?'novo':''}"><b class="ic">N</b><div><small>NEXO AGENDA · agora</small><br>${esc(m)}</div></div>`).join('')}
+function ok(t){pilha=[...pilha,t].slice(-3);pintar();setTimeout(()=>{pilha.shift();pintar()},5000)}
+function setPer(p){per=p;draw()}
+function setAntes(a){antes=a;draw()}
+function setModo(m){modo=m;draw()}function setDia(d){sel=d;draw()}
+function setHora(h){res.h=h;document.querySelectorAll('.chips button').forEach(b=>b.className=b.textContent===h?'on':'')}
+function buscar(v){busca=v;$('#lst').innerHTML=itens('clientes')}
+function add(k){const a=$('#n1').value.trim(),b=$('#n2').value.trim();if(!a||!b)return ok('Preencha os dois campos');D[k].push([a,b]);ok('Exemplo salvo até recarregar');draw()}
+function reservar(){const n=$('#nome').value.trim();if(!n||!res.h)return ok('Escolha um horário e informe o nome');D.ag.push([res.h,n,res.s,res.p,'Confirmado']);D.ag.sort();res.h='';sel=dia;ok('Reserva de exemplo confirmada');nav('agenda')}
+addEventListener('hashchange',load);draw();
+</script></body></html>
